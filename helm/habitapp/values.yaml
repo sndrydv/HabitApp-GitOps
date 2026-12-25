@@ -1,0 +1,67 @@
+replicaCount: 2
+
+image:
+  repository: suri175/habitapp
+  tag: "7d256d63342d"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+# Example for a private registry:
+# imagePullSecrets:
+#   - name: dockerhub-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+podAnnotations: {}
+
+podLabels: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 9090
+
+containerPort: 9090
+
+config:
+  springProfilesActive: "default"
+
+# Reference an existing Kubernetes Secret.
+# Do not put real passwords or tokens in this file.
+existingSecret: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+livenessProbe:
+  enabled: true
+  path: /
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  enabled: true
+  path: /
+  initialDelaySeconds: 15
+  periodSeconds: 5
+
+rollingUpdate:
+  maxSurge: 1
+  maxUnavailable: 0
+
+ingress:
+  enabled: false
+  className: nginx
+  host: habitapp.example.com
+  path: /
+  pathType: Prefix
