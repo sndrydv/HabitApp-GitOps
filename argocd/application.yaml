@@ -5,16 +5,13 @@ metadata:
   namespace: argocd
 spec:
   project: default
-
   source:
-    repoURL: git@github.com:sndrydv/HabitApp-GitOps.git
+    repoURL: https://github.com/sndrydv/HabitApp-GitOps.git
     targetRevision: main
     path: helm/habitapp
-
   destination:
     server: https://kubernetes.default.svc
     namespace: habitapp
-
   syncPolicy:
     automated:
       prune: true
