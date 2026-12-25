@@ -22,9 +22,9 @@ podAnnotations: {}
 podLabels: {}
 
 service:
-  type: ClusterIP
+  type: LoadBalancer
   port: 80
-  targetPort: 8080   
+  targetPort: 8080
 
 containerPort: 8080
 
