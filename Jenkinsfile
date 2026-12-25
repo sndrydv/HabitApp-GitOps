@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
-        SONAR_SERVER = 'SonarQubeServer'
+        SONAR_SERVER = 'SonarQube'
 
         // Replace with your Docker Hub repository
         IMAGE_REPO = 'suri175/habitapp'
