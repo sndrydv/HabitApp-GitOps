@@ -1,22 +1,6 @@
+
 pipeline {
     agent any
-
-    options {
-        // Prevent concurrent pipeline executions
-        disableConcurrentBuilds()
-
-        // Add timestamps to console logs
-        timestamps()
-
-        // Retain only the latest 20 builds
-        buildDiscarder(logRotator(
-            numToKeepStr: '20',
-            artifactNumToKeepStr: '10'
-        ))
-
-        // Add a maximum pipeline execution time
-        timeout(time: 60, unit: 'MINUTES')
-    }
 
     tools {
         jdk 'jdk21'
@@ -27,15 +11,17 @@ pipeline {
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
         SONAR_SERVER = 'SonarQube'
 
+        // Replace with your Docker Hub repository
         IMAGE_REPO = 'suri175/habitapp'
 
+        // Replace with your GitOps repository
         DEPLOY_REPO = 'git@github.com:sndrydv/HabitApp-GitOps.git'
+
         DEPLOY_BRANCH = 'main'
         HELM_VALUES = 'helm/habitapp/values.yaml'
     }
 
     triggers {
-        // Trigger only from the application repository webhook
         githubPush()
     }
 
@@ -72,10 +58,8 @@ pipeline {
 
             post {
                 always {
-                    junit(
-                        allowEmptyResults: true,
-                        testResults: 'target/surefire-reports/*.xml'
-                    )
+                    junit allowEmptyResults: true,
+                          testResults: 'target/surefire-reports/*.xml'
                 }
             }
         }
@@ -122,8 +106,6 @@ pipeline {
                     )
                 ]) {
                     sh '''
-                        set -e
-
                         echo "$DOCKER_TOKEN" | docker login \
                           -u "$DOCKER_USER" \
                           --password-stdin
@@ -142,12 +124,11 @@ pipeline {
                     sh '''
                         set -e
 
-                        echo "Updating GitOps repository..."
-
-                        mkdir -p ~/.ssh
-                        ssh-keyscan -H github.com >> ~/.ssh/known_hosts
-
                         rm -rf gitops
+
+                        mkdir -p gitops
+
+                        ssh-keyscan github.com >> ~/.ssh/known_hosts
 
                         git clone \
                           --branch "$DEPLOY_BRANCH" \
@@ -156,13 +137,11 @@ pipeline {
 
                         cd gitops
 
-                        echo "Updating Helm image tag..."
-
+                        # Update the image tag in Helm values
                         sed -i "/^image:/,/^[^ ]/ s/^  tag:.*/  tag: \\"$IMAGE_TAG\\"/" \
                           "$HELM_VALUES"
 
-                        echo "Current Helm image configuration:"
-
+                        echo "Updated Helm image tag:"
                         grep -A3 "^image:" "$HELM_VALUES"
 
                         git config user.name "Jenkins CI"
@@ -171,17 +150,10 @@ pipeline {
                         git add "$HELM_VALUES"
 
                         if git diff --cached --quiet; then
-
                             echo "No deployment change detected."
-
                         else
-
                             git commit -m "Deploy HabitApp image $IMAGE_TAG"
-
                             git push origin "$DEPLOY_BRANCH"
-
-                            echo "GitOps repository updated successfully."
-
                         fi
                     '''
                 }
@@ -190,40 +162,15 @@ pipeline {
     }
 
     post {
-
-        success {
-            echo """
-            ==========================================
-                  HABITAPP CI PIPELINE SUCCESS
-            ==========================================
-            Docker Image: ${IMAGE_REPO}:${IMAGE_TAG}
-
-            GitOps Repository:
-            ${DEPLOY_REPO}
-
-            Argo CD will reconcile the GitOps changes.
-            ==========================================
-            """
-        }
-
-        failure {
-            echo """
-            ==========================================
-                  HABITAPP CI PIPELINE FAILED
-            ==========================================
-            Please check Jenkins console output.
-            ==========================================
-            """
-        }
-
         always {
             echo "Pipeline completed: ${currentBuild.currentResult}"
+        }
 
-            // Clean workspace after pipeline execution
-            cleanWs(
-                deleteDirs: true,
-                notFailBuild: true
-            )
+        success {
+            echo "CI successful. Argo CD will reconcile the GitOps repository."
+        }
+        failure {
+            echo "Pipeline failed. Check the stage logs."
         }
     }
 }
