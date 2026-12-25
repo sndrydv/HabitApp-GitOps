@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: suri175/habitapp
-  tag: "a5ba91802f7e"
+  tag: "a8e04e2cea3e"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
