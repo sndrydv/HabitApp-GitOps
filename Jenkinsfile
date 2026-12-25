@@ -120,7 +120,7 @@ pipeline {
 
         stage('Update Helm Values') {
             steps {
-                sshagent(credentials: ['gitops-ssh']) {
+                sshagent(credentials: ['github-gitops-ssh']) {
                     sh '''
                         set -e
 
