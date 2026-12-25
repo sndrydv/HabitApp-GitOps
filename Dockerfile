@@ -1,4 +1,3 @@
-
 # Stage 1: Build the Java application
 FROM maven:3.9.9-eclipse-temurin-21 AS builder
 
@@ -23,7 +22,7 @@ RUN groupadd --system appgroup \
 COPY --from=builder /build/target/habit-tracker.jar app.jar
 
 # Application port
-EXPOSE 8081
+EXPOSE 8080
 
 # Run as non-root
 USER appuser
