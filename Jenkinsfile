@@ -124,6 +124,8 @@ pipeline {
                     sh '''
                         set -e
 
+                        rm -rf gitops
+
                         mkdir -p gitops
 
                         ssh-keyscan github.com >> ~/.ssh/known_hosts
