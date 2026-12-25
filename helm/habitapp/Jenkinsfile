@@ -12,10 +12,10 @@ pipeline {
         SONAR_SERVER = 'SonarQubeServer'
 
         // Replace with your Docker Hub repository
-        IMAGE_REPO = 'dockerhub-username/habitapp'
+        IMAGE_REPO = 'suri175/habitapp'
 
         // Replace with your GitOps repository
-        DEPLOY_REPO = 'git@github.com:YOUR_GITHUB_USERNAME/HabitApp-GitOps.git'
+        DEPLOY_REPO = 'git@github.com:sndrydv/HabitApp-GitOps.git'
 
         DEPLOY_BRANCH = 'main'
         HELM_VALUES = 'helm/habitapp/values.yaml'
