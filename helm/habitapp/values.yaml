@@ -24,9 +24,9 @@ podLabels: {}
 service:
   type: ClusterIP
   port: 80
-  targetPort: 9090
+  targetPort: 8080   
 
-containerPort: 9090
+containerPort: 8080
 
 config:
   springProfilesActive: "default"
